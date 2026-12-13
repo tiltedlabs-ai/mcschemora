@@ -142,3 +142,26 @@ jobs:
           name: python-release
           path: dist/*
           if-no-files-found: error
+
+  github-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release-files
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: python-release
+          path: dist
+      - name: Publish verified distributions on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v version="${TAG#v}" '/^## / { show = ($2 == version); next } show' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$TAG" dist/* --verify-tag --title "MCSchemora $TAG" --notes-file notes.md

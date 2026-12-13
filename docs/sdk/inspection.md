@@ -31,6 +31,9 @@ everything that contributes to the totals.
 For a block-state count in one area, call `region.select(...).counts()`. To read
 non-air cells and their positions, use `region.get_all()`.
 
+For construction quantities, recipe ingredients, and EMC/EssentialsX values, see
+[materials and costs](materials-and-costs.md).
+
 ## Compare builds
 
 Use `a == b` on two regions to compare their contents relative to the lower
@@ -43,9 +46,6 @@ For whole schematics, `first == second` also compares the edition and the
 relative positions of all regions. Moving an entire build, renaming regions
 or changing file metadata leaves it equal. Compare the saved versions
 separately when checking game compatibility. Use file hashes for byte identity.
-
-For construction quantities, recipe ingredients, and EMC/EssentialsX values, see
-[materials and costs](materials-and-costs.md).
 
 ## Data managers
 

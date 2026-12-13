@@ -31,6 +31,19 @@ everything that contributes to the totals.
 For a block-state count in one area, call `region.select(...).counts()`. To read
 non-air cells and their positions, use `region.get_all()`.
 
+## Compare builds
+
+Use `a == b` on two regions to compare their contents relative to the lower
+corner of each region. Equality includes the size, block states, placement mask,
+block entities and inventories, entities with their saved data, and retained
+fields such as scheduled ticks. Entity references assigned on load and the
+order of entities in the file do not affect the comparison.
+
+For whole schematics, `first == second` also compares the edition and the
+relative positions of all regions. Moving an entire build, renaming regions
+or changing file metadata leaves it equal. Compare the saved versions
+separately when checking game compatibility. Use file hashes for byte identity.
+
 For construction quantities, recipe ingredients, and EMC/EssentialsX values, see
 [materials and costs](materials-and-costs.md).
 

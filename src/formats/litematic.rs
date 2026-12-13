@@ -1,4 +1,5 @@
 use super::common::*;
+use crate::ticks::rebase_ticks;
 use crate::{
     Result,
     model::*,
@@ -35,10 +36,7 @@ pub(super) fn read_litematic(root: &Compound, schematic: &mut Schematic) -> Resu
         }
         let mut r = Region::new(position);
         r.bounds = Bounds::new(start, abs)?;
-        let pal = list(get(c, "BlockStatePalette")?)?
-            .iter()
-            .map(|value| tag_block(value, schematic.data_version))
-            .collect::<Result<Vec<_>>>()?;
+        let pal = read_palette(list(get(c, "BlockStatePalette")?)?, &mut r.blocks)?;
         if pal.is_empty() {
             return Err("Empty Litematica palette".into());
         }
@@ -61,12 +59,8 @@ pub(super) fn read_litematic(root: &Compound, schematic: &mut Schematic) -> Resu
                 value |= (longs[i + 1] as u64) << (64 - shift);
             }
             let id = (value & ((1u64 << bits) - 1)) as usize;
-            let b = pal
-                .get(id)
-                .ok_or("Invalid Litematica palette index")?
-                .clone();
-            if b != Block::air() {
-                r.blocks.set(p, &b);
+            if let Some(state) = *pal.get(id).ok_or("Invalid Litematica palette index")? {
+                r.blocks.set_id(p, state);
             }
         }
         read_block_entities(c, "TileEntities", &mut r, false)?;
@@ -200,24 +194,4 @@ pub(super) fn write_litematic(schematic: &Schematic) -> Result<Compound> {
         root.remove("SubVersion");
     }
     Ok(root)
-}
-
-fn rebase_ticks(value: Option<&V>, source: Position, target: Position) -> Result<V> {
-    let Some(value) = value else {
-        return Ok(V::List(vec![]));
-    };
-    let mut ticks = list(value)?.clone();
-    for value in &mut ticks {
-        let V::Compound(tick) = value else {
-            return Err("Tick must be a compound".into());
-        };
-        for (i, key) in ["x", "y", "z"].iter().enumerate() {
-            let n = number(get(tick, key)?)?
-                .checked_sub(source[i])
-                .and_then(|n| n.checked_add(target[i]))
-                .ok_or("Tick coordinate overflow")?;
-            tick.insert((*key).into(), V::Int(n));
-        }
-    }
-    Ok(V::List(ticks))
 }

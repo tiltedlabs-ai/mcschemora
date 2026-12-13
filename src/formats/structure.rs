@@ -15,11 +15,16 @@ pub(super) fn read_structure(root: &Compound, schematic: &mut Schematic) -> Resu
     )?;
     let mut r = Region::new([0; 3]);
     r.bounds = Bounds::new([0; 3], xyz(get(root, "size")?)?)?;
-    let pal=if let Some(v)=root.get("palette"){list(v)?}else{
-        let variants=list(get(root,"palettes")?)?;
-        if variants.len()!=1{return Err("Multiple structure palettes need an explicit variant choice; import one variant first".into());}
+    let entries = if let Some(v) = root.get("palette") {
+        list(v)?
+    } else {
+        let variants = list(get(root, "palettes")?)?;
+        if variants.len() != 1 {
+            return Err("Multiple structure palettes need an explicit variant choice; import one variant first".into());
+        }
         list(&variants[0])?
-    }.iter().map(|value| tag_block(value, schematic.data_version)).collect::<Result<Vec<_>>>()?;
+    };
+    let pal = read_palette(entries, &mut r.blocks)?;
     let mut present = std::collections::BTreeSet::new();
     for v in list(get(root, "blocks")?)? {
         let c = compound(v)?;
@@ -28,15 +33,14 @@ pub(super) fn read_structure(root: &Compound, schematic: &mut Schematic) -> Resu
             return Err("Structure block outside bounds".into());
         }
         let idx = number(get(c, "state")?)?;
-        let b = pal
+        let state = *pal
             .get(usize::try_from(idx).map_err(|_| "Negative palette index")?)
-            .ok_or("Missing structure palette entry")?
-            .clone();
+            .ok_or("Missing structure palette entry")?;
         if !present.insert(p) {
             return Err("Duplicate structure block coordinate".into());
         }
-        if b != Block::air() {
-            r.blocks.set(p, &b);
+        if let Some(id) = state {
+            r.blocks.set_id(p, id);
         }
         if let Some(data) = c.get("nbt") {
             r.block_entities.insert(p, compound(data)?.clone());

@@ -66,11 +66,14 @@ impl BlockStorage {
     }
     /// Iterates each distinct block value currently referenced by stored cells.
     pub fn states(&self) -> impl Iterator<Item = &Block> {
+        self.state_counts().map(|(block, _)| block)
+    }
+    pub fn state_counts(&self) -> impl Iterator<Item = (&Block, usize)> {
         self.palette
             .iter()
             .zip(&self.uses)
-            .filter(|(_, count)| **count > 0)
-            .map(|(block, _)| block.as_ref())
+            .filter(|(_, count)| **count != 0)
+            .map(|(block, count)| (block.as_ref(), *count))
     }
     pub(crate) fn intern(&mut self, block: &Block) -> u32 {
         if let Some(&id) = self.lookup.get(block) {

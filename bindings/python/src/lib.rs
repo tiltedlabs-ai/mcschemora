@@ -23,6 +23,22 @@ fn error(e: impl ToString) -> PyErr {
 fn lock(d: &Shared) -> PyResult<MutexGuard<'_, Schematic>> {
     d.lock().map_err(|_| error("Schematic lock poisoned"))
 }
+fn compare(
+    a: &Shared,
+    b: &Shared,
+    equal: impl Fn(&Schematic, &Schematic) -> PyResult<bool>,
+) -> PyResult<bool> {
+    if Arc::ptr_eq(a, b) {
+        let scene = lock(a)?;
+        return equal(&scene, &scene);
+    }
+    if Arc::as_ptr(a) < Arc::as_ptr(b) {
+        equal(&*lock(a)?, &*lock(b)?)
+    } else {
+        let second = lock(b)?;
+        equal(&*lock(a)?, &second)
+    }
+}
 fn state(b: Block) -> State {
     (b.id, b.properties)
 }
@@ -128,6 +144,9 @@ struct PySchematic {
 }
 #[pymethods]
 impl PySchematic {
+    fn __eq__(&self, py: Python<'_>, other: &Self) -> PyResult<bool> {
+        py.detach(|| compare(&self.data, &other.data, |a, b| Ok(a == b)))
+    }
     #[new]
     fn new(
         py: Python<'_>,
@@ -435,6 +454,13 @@ impl PyRegion {
 }
 #[pymethods]
 impl PyRegion {
+    fn __eq__(&self, py: Python<'_>, other: &Self) -> PyResult<bool> {
+        py.detach(|| {
+            compare(&self.data, &other.data, |a, b| {
+                Ok(a.region(&self.name).map_err(error)? == b.region(&other.name).map_err(error)?)
+            })
+        })
+    }
     fn scheduled_ticks(&self) -> PyResult<String> {
         self.with(|r| serde_json::to_string(&r.scheduled_ticks()?).map_err(|e| e.to_string()))
     }
@@ -676,9 +702,18 @@ impl PySelection {
         let d = lock(&self.data)?;
         let r = d.region(&self.name).map_err(error)?;
         let mut counts = BTreeMap::new();
+        if self.selection.cells.is_none() && self.selection.bounds == r.bounds {
+            for (block, n) in r.blocks.state_counts() {
+                if !block.is_air() {
+                    counts.insert(block.text(), n);
+                }
+            }
+            return Ok(counts);
+        }
         for p in self.selection.positions() {
-            let b = r.get(p);
-            if !b.is_air() {
+            if let Some(b) = r.blocks.get(&p)
+                && !b.is_air()
+            {
                 *counts.entry(b.text()).or_insert(0) += 1;
             }
         }

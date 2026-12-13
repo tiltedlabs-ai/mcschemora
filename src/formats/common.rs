@@ -26,13 +26,32 @@ pub(super) fn block_tag(b: &Block, data_version: i32) -> V {
     V::Compound(c)
 }
 
-pub(super) fn tag_block(v: &V, data_version: i32) -> Result<Block> {
-    let (name, properties) = if data_version >= 5006 {
-        ("id", "properties")
-    } else {
-        ("Name", "Properties")
-    };
+pub(super) fn read_palette(entries: &[V], blocks: &mut BlockStorage) -> Result<Vec<Option<u32>>> {
+    let air = Block::air();
+    entries
+        .iter()
+        .map(|v| {
+            let block = tag_block(v)?;
+            Ok((block != air).then(|| blocks.intern(&block)))
+        })
+        .collect()
+}
+
+fn tag_block(v: &V) -> Result<Block> {
     let c = compound(v)?;
+    let (name, properties) = match (c.contains_key("Name"), c.contains_key("id")) {
+        (true, true) => return Err("Ambiguous block palette entry".into()),
+        (true, false) => ("Name", "Properties"),
+        (false, true) => ("id", "properties"),
+        _ => return Err("Missing block palette identifier".into()),
+    };
+    if c.contains_key(if properties == "Properties" {
+        "properties"
+    } else {
+        "Properties"
+    }) {
+        return Err("Inconsistent block palette property keys".into());
+    }
     let mut props = BTreeMap::new();
     if let Some(v) = c.get(properties) {
         for (k, v) in compound(v)? {

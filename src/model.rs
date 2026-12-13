@@ -1,6 +1,7 @@
 //! Schematic values, local coordinate bounds, selections, and independent fragments.
 
 mod block_storage;
+mod equality;
 pub use block_storage::BlockStorage;
 
 use crate::{Result, catalog};
@@ -86,7 +87,7 @@ impl Block {
 }
 
 /// A box with an inclusive start and exclusive upper bounds.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Bounds {
     /// Minimum cell coordinates.
     pub start: Position,
@@ -190,7 +191,7 @@ pub struct ScheduledTick {
 }
 
 /// Native format fields retained separately from editable blocks and entities.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct RetainedData {
     /// Format-specific spatial data, such as biome palettes and scheduled ticks.
     pub spatial: Compound,
@@ -204,7 +205,7 @@ impl RetainedData {
     }
 }
 /// Native Bedrock fields needed to preserve a mcstructure file on export.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BedrockData {
     /// Original typed NBT entries for block palette values.
     pub palette: BTreeMap<Block, Compound>,

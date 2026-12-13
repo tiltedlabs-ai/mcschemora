@@ -45,3 +45,27 @@ impl Region {
         Ok(result)
     }
 }
+
+pub(crate) fn rebase_ticks(
+    value: Option<&Tag>,
+    source: crate::model::Position,
+    target: crate::model::Position,
+) -> Result<Tag> {
+    let Some(value) = value else {
+        return Ok(Tag::List(vec![]));
+    };
+    let mut ticks = nbt::list(value)?.clone();
+    for value in &mut ticks {
+        let Tag::Compound(tick) = value else {
+            return Err("Tick must be a compound".into());
+        };
+        for (i, key) in ["x", "y", "z"].iter().enumerate() {
+            let n = nbt::number(nbt::get(tick, key)?)?
+                .checked_sub(source[i])
+                .and_then(|n| n.checked_add(target[i]))
+                .ok_or("Tick coordinate overflow")?;
+            tick.insert((*key).into(), Tag::Int(n));
+        }
+    }
+    Ok(Tag::List(ticks))
+}

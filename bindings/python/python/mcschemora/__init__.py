@@ -378,6 +378,11 @@ class Schematic:
     def __init__(self, native: _core.Schematic) -> None:
         self._native = native
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Schematic):
+            return NotImplemented
+        return self._native == other._native
+
     @classmethod
     def create(
         cls, *, edition: str = "java", version: str = "latest", data: MinecraftData | None = None
@@ -966,6 +971,11 @@ class Region:
 
     def __init__(self, native: _core.Region) -> None:
         self._native = native
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Region):
+            return NotImplemented
+        return self._native == other._native
 
     @property
     def bounds(self) -> Bounds:

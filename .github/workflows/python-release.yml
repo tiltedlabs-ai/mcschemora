@@ -89,11 +89,31 @@ jobs:
           CHECK_VISUALS: ${{ inputs.visuals || false }}
         run: |
           uv pip install --system --no-deps --no-index --find-links "$PACKAGE_ROOT/dist" mcschemora
+          schemora --version
+          python -I -m mcschemora --help
           if [ "$CHECK_VISUALS" = true ]; then
             uv run --no-project --no-managed-python --python 3.12 python -I "$PACKAGE_ROOT/scripts/verify_package.py" --visuals
           else
             uv run --no-project --no-managed-python --python 3.12 python -I "$PACKAGE_ROOT/scripts/verify_package.py"
           fi
+      - name: Build standalone CLI
+        run: |
+          cargo build --locked --release -p mcschemora-cli
+          mkdir standalone
+          cp target/release/schemora${{ runner.os == 'Windows' && '.exe' || '' }} standalone/
+          python -I -c "from pathlib import Path; import mcschemora, shutil; shutil.copytree(Path(mcschemora.__file__).parent / 'licenses', 'standalone/licenses')"
+          cd standalone
+          ./schemora --version
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m zipfile -c ../schemora-${{ matrix.name }}.zip schemora.exe licenses
+          else
+            tar -czf ../schemora-${{ matrix.name }}.tar.gz schemora licenses
+          fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cli-${{ matrix.name }}
+          path: schemora-${{ matrix.name }}.*
+          if-no-files-found: error
       - name: Check conversion corpus
         if: matrix.name == 'linux-x86_64'
         working-directory: ${{ runner.temp }}
@@ -157,6 +177,11 @@ jobs:
         with:
           name: python-release
           path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: cli-*
+          path: dist
+          merge-multiple: true
       - name: Publish verified distributions on GitHub
         env:
           GH_TOKEN: ${{ github.token }}

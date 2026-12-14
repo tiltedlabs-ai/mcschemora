@@ -17,7 +17,7 @@ name = "mcschemora"
 crate-type = ["rlib"]
 
 [workspace]
-members = ["bindings/python", "bindings/wasm"]
+members = ["bindings/python", "bindings/wasm", "cli"]
 default-members = ["."]
 resolver = "3"
 

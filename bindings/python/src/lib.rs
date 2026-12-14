@@ -61,30 +61,6 @@ fn block_snapshot<'a, 'py>(
     }
     Ok(result)
 }
-fn render(
-    schematic: &Schematic,
-    options: mcschemora::render::SceneOptions,
-    encode: impl FnOnce(&mcschemora::render::PreparedScene) -> mcschemora::Result<Vec<u8>>,
-) -> PyResult<(Vec<u8>, Vec<String>)> {
-    let assets = schematic
-        .data
-        .geometry_assets(&schematic.version)
-        .map_err(error)?;
-    let scene = assets.prepare(schematic, &options).map_err(error)?;
-    let bytes = encode(&scene).map_err(error)?;
-    let diagnostics = scene
-        .diagnostics
-        .iter()
-        .map(|d| {
-            format!(
-                "{} at {:?} in region {:?}: {}",
-                d.block, d.position, d.region, d.message
-            )
-        })
-        .collect();
-    Ok((bytes, diagnostics))
-}
-
 #[pyclass(name = "MinecraftData")]
 struct PyMinecraftData {
     data: Arc<catalog::MinecraftData>,
@@ -241,11 +217,12 @@ impl PySchematic {
     ) -> PyResult<(Bound<'py, PyBytes>, Vec<String>)> {
         let [x, y, z] = ranges;
         let (bytes, diagnostics) = py.detach(|| {
-            render(
+            mcschemora::render::encode(
                 &*lock(&self.data)?,
                 mcschemora::render::SceneOptions { region, x, y, z },
                 mcschemora::render::glb::encode,
             )
+            .map_err(error)
         })?;
         Ok((PyBytes::new(py, &bytes), diagnostics))
     }
@@ -260,7 +237,7 @@ impl PySchematic {
         let view = view.parse().map_err(error)?;
         let [x, y, z] = ranges;
         let (bytes, diagnostics) = py.detach(|| {
-            render(
+            mcschemora::render::encode(
                 &*lock(&self.data)?,
                 mcschemora::render::SceneOptions { region, x, y, z },
                 |scene| {
@@ -271,10 +248,12 @@ impl PySchematic {
                             view,
                             grid,
                             threads,
+                            transparent: true,
                         },
                     )
                 },
             )
+            .map_err(error)
         })?;
         Ok((PyBytes::new(py, &bytes), diagnostics))
     }
@@ -831,8 +810,14 @@ fn sign(lines: Vec<String>, material: &str, rotation: i32, color: &str) -> PyPla
         },
     }
 }
+#[pyfunction]
+fn cli(py: Python<'_>, args: Vec<std::ffi::OsString>) -> u8 {
+    py.detach(|| mcschemora_cli::run(args))
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(cli, m)?)?;
     m.add_function(wrap_pyfunction!(inspect_schematics, m)?)?;
     m.add_class::<PySchematic>()?;
     m.add_class::<PyRegion>()?;

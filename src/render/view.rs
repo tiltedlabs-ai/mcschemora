@@ -16,6 +16,7 @@ pub enum View {
     East,
     /// View from west with Y-up vertical.
     West,
+    Custom([[f64; 3]; 3]),
 }
 
 impl std::str::FromStr for View {
@@ -36,8 +37,22 @@ impl std::str::FromStr for View {
 }
 
 impl View {
+    pub fn angles(azimuth: f64, elevation: f64) -> crate::Result<Self> {
+        if !azimuth.is_finite() || !(-90.0..=90.0).contains(&elevation) {
+            return Err("Expected finite azimuth and elevation between -90 and 90 degrees".into());
+        }
+        let (s, c) = azimuth.to_radians().sin_cos();
+        let (up, horizontal) = elevation.to_radians().sin_cos();
+        Ok(Self::Custom([
+            [c, 0., -s],
+            [s * up, -horizontal, c * up],
+            [s * horizontal, up, c * horizontal],
+        ]))
+    }
+
     fn basis(self) -> [[f64; 3]; 3] {
         match self {
+            Self::Custom(basis) => basis,
             Self::Isometric => {
                 let a = 1. / 2f64.sqrt();
                 let b = 1. / 6f64.sqrt();

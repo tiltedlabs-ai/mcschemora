@@ -14,6 +14,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 mcschemora = { path = "../.." }
+mcschemora-cli = { path = "../../cli" }
 pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310"] }
 
 pollster = "0.4"

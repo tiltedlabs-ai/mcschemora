@@ -21,6 +21,7 @@ pub struct Options {
     /// Whether to draw outlined block edges, excluding entities.
     pub grid: bool,
     pub threads: usize,
+    pub transparent: bool,
 }
 
 impl Default for Options {
@@ -30,6 +31,7 @@ impl Default for Options {
             view: View::default(),
             grid: false,
             threads: 8,
+            transparent: true,
         }
     }
 }
@@ -50,7 +52,7 @@ struct Face {
     color: [f32; 4],
 }
 
-/// Renders a prepared scene as an automatically framed, transparent PNG.
+/// Renders a prepared scene as an automatically framed PNG.
 ///
 /// Uses CPU rasterization, nearest-neighbor textures, and directional lighting.
 pub fn encode(scene: &PreparedScene, options: &Options) -> Result<Vec<u8>> {
@@ -68,6 +70,7 @@ pub fn encode(scene: &PreparedScene, options: &Options) -> Result<Vec<u8>> {
         options.size,
         frame.grid,
         options.threads,
+        options.transparent,
     )?;
     let mut bytes = Vec::new();
     PngEncoder::new_with_quality(&mut bytes, CompressionType::Best, FilterType::Adaptive)

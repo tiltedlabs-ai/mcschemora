@@ -51,7 +51,7 @@ def check_wheel(path: Path, version: str) -> None:
         check_metadata(wheel.read(metadata_files[0]), version)
         config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         python_source = ROOT / config["tool"]["maturin"]["python-source"] / PACKAGE
-        for name in ("__init__.py", "_core.pyi", "py.typed"):
+        for name in ("__init__.py", "__main__.py", "_core.pyi", "py.typed"):
             assert f"{PACKAGE}/{name}" in names, name
             assert wheel.read(f"{PACKAGE}/{name}") == (python_source / name).read_bytes(), name
         assert any(
@@ -77,6 +77,7 @@ def check_source(path: Path, version: str) -> None:
             "LICENSE",
             "pyproject.toml",
             "bindings/python/Cargo.toml",
+            "cli/Cargo.toml",
             "bindings/python/build.rs",
             "bindings/python/NOTICE",
             "README.md",
@@ -95,9 +96,13 @@ def check_source(path: Path, version: str) -> None:
             f"{python_source}/mcschemora/{name}"
             for name in (
                 "__init__.py",
+                "__main__.py",
                 "_core.pyi",
                 "py.typed",
             )
+        )
+        required.update(
+            path.relative_to(ROOT).as_posix() for path in (ROOT / "cli/src").rglob("*.rs")
         )
         for rust in (ROOT / "src").rglob("*.rs"):
             required.add(rust.relative_to(ROOT).as_posix())
@@ -108,7 +113,7 @@ def check_source(path: Path, version: str) -> None:
         missing = sorted(required - names)
         assert not missing, f"Missing source inputs: {missing}"
         for name in required:
-            if name.startswith(("src/", "data/")):
+            if name.startswith(("src/", "data/", "cli/src/")):
                 content = source.extractfile(files[prefix + name])
                 assert content is not None
                 assert content.read() == (ROOT / name).read_bytes(), f"Stale source input: {name}"

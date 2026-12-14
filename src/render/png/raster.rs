@@ -201,6 +201,7 @@ pub(super) fn render(
     size: [u32; 2],
     grid: Option<grid::Grid>,
     threads: usize,
+    transparent: bool,
 ) -> Result<Vec<u8>> {
     let workers = threads.min(size[1] as usize);
     let band_height = size[1].div_ceil(workers as u32).div_ceil(8).max(16) * 8;
@@ -238,6 +239,7 @@ pub(super) fn render(
                         [size[0], band_height.min(size[1] - start_y)],
                         start_y,
                         grid,
+                        transparent,
                     )
                 })
             })
@@ -257,6 +259,7 @@ fn render_band(
     size: [u32; 2],
     start_y: u32,
     grid: Option<grid::Grid>,
+    transparent: bool,
 ) -> Vec<u8> {
     let count = size[0] as usize * size[1] as usize;
     let mut raster = Raster {
@@ -265,7 +268,7 @@ fn render_band(
         start_y,
         tile_depth: vec![f64::NEG_INFINITY; (size[0].div_ceil(8) * size[1].div_ceil(8)) as usize],
         tile_writes: vec![0; (size[0].div_ceil(8) * size[1].div_ceil(8)) as usize],
-        pixels: vec![[0.; 4]; count],
+        pixels: vec![if transparent { [0.; 4] } else { [1.; 4] }; count],
         depth: vec![f64::NEG_INFINITY; count],
         colors: geometry::linear_colors(),
     };

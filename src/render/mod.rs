@@ -565,3 +565,24 @@ impl GeometryAssets {
         })
     }
 }
+
+pub fn encode(
+    schematic: &Schematic,
+    options: SceneOptions,
+    encode: impl FnOnce(&PreparedScene) -> Result<Vec<u8>>,
+) -> Result<(Vec<u8>, Vec<String>)> {
+    let assets = schematic.data.geometry_assets(&schematic.version)?;
+    let scene = assets.prepare(schematic, &options)?;
+    let bytes = encode(&scene)?;
+    let diagnostics = scene
+        .diagnostics
+        .iter()
+        .map(|d| {
+            format!(
+                "{} at {:?} in region {:?}: {}",
+                d.block, d.position, d.region, d.message
+            )
+        })
+        .collect();
+    Ok((bytes, diagnostics))
+}

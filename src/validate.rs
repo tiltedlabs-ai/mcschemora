@@ -16,7 +16,7 @@ use shapes::Support;
 use std::collections::HashSet;
 
 /// Read-only game-rule validation results; no world ticks are simulated.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize)]
 pub struct Report {
     /// Structural violations or invalid block and attached-data states.
     pub errors: Vec<String>,

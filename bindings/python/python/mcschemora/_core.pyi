@@ -10,6 +10,7 @@ _Ranges: TypeAlias = Sequence[tuple[int, int] | None]
 _State: TypeAlias = tuple[str, dict[str, str]]
 _Item: TypeAlias = tuple[str, int, str | None]
 
+def cli(args: list[str]) -> int: ...
 def inspect_schematics(
     schematics: list[Schematic], initial_items: list[tuple[str, int]]
 ) -> str: ...

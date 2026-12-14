@@ -362,7 +362,7 @@ pub fn encode(schematic: &Schematic, options: &Options) -> Result<Output> {
     if schematic.edition != "java" {
         return Err("Sprite rendering requires Java Edition block states".into());
     }
-    if matches!(options.view, View::Isometric) {
+    if matches!(options.view, View::Isometric | View::Custom(_)) {
         return Err("Sprite views must be top, bottom, north, south, east, or west".into());
     }
     if !(1..=128).contains(&options.cell_size) {

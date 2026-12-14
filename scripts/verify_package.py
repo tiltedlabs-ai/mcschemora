@@ -5,6 +5,9 @@ downloads the shared visual bundle and checks textured rendering offline.
 """
 
 import argparse
+import json
+import subprocess
+import sys
 from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
@@ -50,6 +53,18 @@ def main() -> None:
             report = inspect_schematics([restored])
             assert report["blocks"]["minecraft:stone"] == 1, (format, report)
             assert report["items"]["minecraft:diamond"] == 3, (format, report)
+
+        command = [
+            "--offline",
+            "--cache-dir",
+            str(cache),
+            "inspect",
+            str(directory / "roundtrip.schem"),
+            "--json",
+        ]
+        for entry in (["schemora"], [sys.executable, "-I", "-m", "mcschemora"]):
+            inspection = json.loads(subprocess.check_output([*entry, *command]))
+            assert inspection["blocks"]["minecraft:stone"] == 1
 
         assert offline.dataset("1.21.1", "biomes")
         assert offline.dataset("1.21.1", "recipeDefinitions")

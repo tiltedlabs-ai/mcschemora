@@ -8,6 +8,7 @@ extra_javascript = ["assets/toc.js"]
 nav = [
     { "Introduction" = "index.md" },
     { "Get started" = [
+        { "Command line" = "cli.md" },
         { "Developer quickstart" = "quickstart/developers.md" },
         { "Agent quickstart" = "quickstart/agents.md" },
     ] },

@@ -22,6 +22,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.scripts]
+schemora = "mcschemora.__main__:main"
+
 [project.urls]
 Repository = "https://github.com/tiltedlabs-ai/mcschemora"
 Documentation = "https://tiltedlabs-ai.github.io/mcschemora/"

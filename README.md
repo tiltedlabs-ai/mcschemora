@@ -25,6 +25,23 @@ If you are working with an existing uv project, use `uv add mcschemora`. Run scr
 MCSchemora supports Python 3.10 or later. Catalogs download on first use;
 textured rendering also needs visual assets. See [versions and offline use](https://tiltedlabs-ai.github.io/mcschemora/sdk/minecraft-data/).
 
+## Command line
+
+The Python package includes the `schemora` command. In a uv project, use
+`uv run schemora`. You can also run `python -m mcschemora`.
+
+```sh
+schemora inspect workshop.litematic
+schemora convert workshop.litematic workshop.schem
+schemora render workshop.schem preview.png --size 1024
+schemora materials workshop.schem --ingredients
+schemora validate workshop.schem --json
+schemora repair workshop.schem repaired.schem
+```
+
+See the [command reference](https://tiltedlabs-ai.github.io/mcschemora/cli/) for
+formats, rendering options, and exit codes.
+
 ## Build a schematic
 
 ```python

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Install or upgrade with `python -m pip install --upgrade mcschemora` to get
+  the new `schemora` command. Run `schemora --help` or `python -m mcschemora --help`.
+- Convert, render, inspect, list materials, validate, and repair schematic files.
+  Inspection, material counts, and validation support JSON output.
+- Render PNG previews with custom camera angles and optional transparency,
+  or export a GLB model.
+- Standalone CLI downloads are available for Linux x86-64 and ARM64,
+  macOS ARM64, and Windows x86-64. See the [command reference](https://tiltedlabs-ai.github.io/mcschemora/cli/).
+
 ## 0.2.0
 
 - Compare regions and schematics with `==` in Python and Rust. Comparisons

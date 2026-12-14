@@ -549,7 +549,7 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "mcschemora"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "fastnbt",
  "fastsnbt",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "mcschemora-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
  "mcschemora",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "mcschemora-python"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "mcschemora",
  "mcschemora-cli",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "mcschemora-wasm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "js-sys",
  "mcschemora",

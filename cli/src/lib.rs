@@ -8,7 +8,7 @@ use mcschemora::{Result, catalog::MinecraftData, formats};
 use std::{ffi::OsString, path::PathBuf};
 
 #[derive(Parser)]
-#[command(name = "schemora", version, about = "Minecraft schematic toolkit")]
+#[command(name = "mcschemora", version, about = "Minecraft schematic toolkit")]
 struct Cli {
     #[arg(long, global = true, help = "Use cached Minecraft data only")]
     offline: bool,

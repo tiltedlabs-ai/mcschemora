@@ -62,7 +62,7 @@ def main() -> None:
             str(directory / "roundtrip.schem"),
             "--json",
         ]
-        for entry in (["schemora"], [sys.executable, "-I", "-m", "mcschemora"]):
+        for entry in (["mcschemora"], [sys.executable, "-I", "-m", "mcschemora"]):
             inspection = json.loads(subprocess.check_output([*entry, *command]))
             assert inspection["blocks"]["minecraft:stone"] == 1
 

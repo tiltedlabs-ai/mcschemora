@@ -1,15 +1,15 @@
 # Command line
 
-After installation, run `schemora --help` or `schemora render --help` to see available options.
+After installation, run `mcschemora --help` or `mcschemora render --help` to see available options.
 Try the commands below with the [workshop schematic](assets/examples/workshop.litematic).
 
 ## Inspect and count
 
 ```sh
-schemora inspect workshop.litematic
-schemora inspect workshop.litematic --json
-schemora materials workshop.litematic
-schemora materials workshop.litematic --ingredients --json > ingredients.json
+mcschemora inspect workshop.litematic
+mcschemora inspect workshop.litematic --json
+mcschemora materials workshop.litematic
+mcschemora materials workshop.litematic --ingredients --json > ingredients.json
 ```
 
 Inspection summarizes the edition, version, non-air blocks, entities and
@@ -20,9 +20,9 @@ Materials lists construction items for Java schematics. Use `--ingredients` for
 ## Convert
 
 ```sh
-schemora convert workshop.litematic workshop.schem
-schemora convert workshop.schem older.schem --version 1.20.4
-schemora convert workshop.litematic sponge-v2.schem --to schem2
+mcschemora convert workshop.litematic workshop.schem
+mcschemora convert workshop.schem older.schem --version 1.20.4
+mcschemora convert workshop.litematic sponge-v2.schem --to schem2
 ```
 
 The CLI infers formats from extensions. Use `--from` to specify an input
@@ -39,9 +39,9 @@ would lose information fail unless you explicitly accept losses with
 ## Render
 
 ```sh
-schemora render workshop.litematic workshop.png --size 2048 --transparent
-schemora render workshop.litematic side.png --azimuth 90 --elevation 0
-schemora render workshop.litematic workshop.glb
+mcschemora render workshop.litematic workshop.png --size 2048 --transparent
+mcschemora render workshop.litematic side.png --azimuth 90 --elevation 0
+mcschemora render workshop.litematic workshop.glb
 ```
 
 PNG defaults to a 1024 × 1024 isometric image on white. Use `--size` for
@@ -52,8 +52,8 @@ Camera, background and size options apply only to PNG.
 ## Validate and repair
 
 ```sh
-schemora validate workshop.litematic --json
-schemora repair workshop.litematic repaired.litematic
+mcschemora validate workshop.litematic --json
+mcschemora repair workshop.litematic repaired.litematic
 ```
 
 Validation reports errors, warnings and unknown checks. Repair applies the

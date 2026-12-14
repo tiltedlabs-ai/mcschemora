@@ -27,16 +27,16 @@ textured rendering also needs visual assets. See [versions and offline use](http
 
 ## Command line
 
-The Python package includes the `schemora` command. In a uv project, use
-`uv run schemora`. You can also run `python -m mcschemora`.
+The Python package includes the `mcschemora` command. In a uv project, use
+`uv run mcschemora`. You can also run `python -m mcschemora`.
 
 ```sh
-schemora inspect workshop.litematic
-schemora convert workshop.litematic workshop.schem
-schemora render workshop.schem preview.png --size 1024
-schemora materials workshop.schem --ingredients
-schemora validate workshop.schem --json
-schemora repair workshop.schem repaired.schem
+mcschemora inspect workshop.litematic
+mcschemora convert workshop.litematic workshop.schem
+mcschemora render workshop.schem preview.png --size 1024
+mcschemora materials workshop.schem --ingredients
+mcschemora validate workshop.schem --json
+mcschemora repair workshop.schem repaired.schem
 ```
 
 See the [command reference](https://tiltedlabs-ai.github.io/mcschemora/cli/) for

@@ -7,7 +7,7 @@ publish = false
 license = "MIT"
 
 [[bin]]
-name = "schemora"
+name = "mcschemora"
 path = "src/main.rs"
 
 [dependencies]

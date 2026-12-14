@@ -23,7 +23,7 @@ classifiers = [
 ]
 
 [project.scripts]
-schemora = "mcschemora.__main__:main"
+mcschemora = "mcschemora.__main__:main"
 
 [project.urls]
 Repository = "https://github.com/tiltedlabs-ai/mcschemora"

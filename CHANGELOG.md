@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- Renamed the CLI from `schemora` to `mcschemora`. Upgrade with
+  `python -m pip install --upgrade mcschemora` and run `mcschemora --help`.
+  Update scripts that use the old command. `python -m mcschemora` still works.
+- Standalone archives now include the project name, version and platform,
+  for example `mcschemora-0.3.1-linux-x86_64.tar.gz`.
+
 ## 0.3.0
 
 - Install or upgrade with `python -m pip install --upgrade mcschemora` to get

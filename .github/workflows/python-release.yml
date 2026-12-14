@@ -89,7 +89,7 @@ jobs:
           CHECK_VISUALS: ${{ inputs.visuals || false }}
         run: |
           uv pip install --system --no-deps --no-index --find-links "$PACKAGE_ROOT/dist" mcschemora
-          schemora --version
+          mcschemora --version
           python -I -m mcschemora --help
           if [ "$CHECK_VISUALS" = true ]; then
             uv run --no-project --no-managed-python --python 3.12 python -I "$PACKAGE_ROOT/scripts/verify_package.py" --visuals
@@ -100,19 +100,21 @@ jobs:
         run: |
           cargo build --locked --release -p mcschemora-cli
           mkdir standalone
-          cp target/release/schemora${{ runner.os == 'Windows' && '.exe' || '' }} standalone/
+          cp target/release/mcschemora${{ runner.os == 'Windows' && '.exe' || '' }} standalone/
           python -I -c "from pathlib import Path; import mcschemora, shutil; shutil.copytree(Path(mcschemora.__file__).parent / 'licenses', 'standalone/licenses')"
           cd standalone
-          ./schemora --version
+          version=$(python -I -c "from importlib.metadata import version; print(version('mcschemora'), end='')")
+          test "$(./mcschemora --version)" = "mcschemora $version"
+          archive="../mcschemora-$version-${{ matrix.name }}"
           if [ "$RUNNER_OS" = Windows ]; then
-            python -m zipfile -c ../schemora-${{ matrix.name }}.zip schemora.exe licenses
+            python -m zipfile -c "$archive.zip" mcschemora.exe licenses
           else
-            tar -czf ../schemora-${{ matrix.name }}.tar.gz schemora licenses
+            tar -czf "$archive.tar.gz" mcschemora licenses
           fi
       - uses: actions/upload-artifact@v6
         with:
           name: cli-${{ matrix.name }}
-          path: schemora-${{ matrix.name }}.*
+          path: mcschemora-*-${{ matrix.name }}.*
           if-no-files-found: error
       - name: Check conversion corpus
         if: matrix.name == 'linux-x86_64'
